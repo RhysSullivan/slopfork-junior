@@ -38,7 +38,6 @@ import type { ThreadArtifactsState } from "@/chat/state/artifacts";
 import type { ConversationPendingAuthState } from "@/chat/state/conversation";
 import { createTools } from "@/chat/tools";
 import { resolveChannelCapabilities } from "@/chat/tools/channel-capabilities";
-import type { ToolDefinition } from "@/chat/tools/definition";
 import { toActiveMcpCatalogSummaries } from "@/chat/tools/skill/mcp-tool-summary";
 import type { ImageGenerateToolDeps } from "@/chat/tools/types";
 import {
@@ -663,7 +662,7 @@ export async function generateAssistantReply(
     });
 
     // ── Tool creation ────────────────────────────────────────────────
-    const tools = createTools(
+    const toolRuntime = await createTools(
       availableSkills,
       {
         getGeneratedFile: (filename) =>
@@ -736,6 +735,13 @@ export async function generateAssistantReply(
         mcpToolManager: turnMcpToolManager,
         sandbox,
       },
+      {
+        skillSandbox,
+        sandboxExecutor,
+        capabilityRuntime,
+        pluginAuthOrchestration: pluginAuth,
+        spanContext,
+      },
     );
 
     syncResumeState();
@@ -797,13 +803,9 @@ export async function generateAssistantReply(
       }
     };
     const agentTools = await createAgentTools(
-      tools as Record<string, ToolDefinition<any>>,
-      skillSandbox,
+      toolRuntime,
       spanContext,
       context.onStatus,
-      sandboxExecutor,
-      capabilityRuntime,
-      pluginAuth,
       onToolCall,
     );
     // Keep Pi's native tool schema static for the whole turn. Ideally this

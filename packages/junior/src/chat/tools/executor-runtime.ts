@@ -25,9 +25,23 @@ const JUNIOR_EXECUTOR_SOURCE = "junior-runtime";
 
 export interface JuniorExecutorRuntime {
   executor: Executor;
+  listTools: () => Promise<JuniorExecutorTool[]>;
+  invokeTool: (input: {
+    toolId: string;
+    toolName: string;
+    args: Record<string, unknown>;
+    toolCallId?: string;
+  }) => Promise<AgentToolResult<unknown>>;
 }
 
-interface CreateJuniorExecutorRuntimeOptions {
+export interface JuniorExecutorTool {
+  id: string;
+  name: string;
+  description: string;
+  inputSchema: unknown;
+}
+
+export interface CreateJuniorExecutorRuntimeOptions {
   tools: Record<string, ToolDefinition<any>>;
   sandbox: SkillSandbox;
   sandboxExecutor?: SandboxExecutor;
@@ -168,11 +182,37 @@ export async function createJuniorExecutorRuntime(
     plugins: [plugin],
   });
 
-  return { executor };
+  return {
+    executor,
+    listTools: async () => {
+      const tools = await executor.tools.list({
+        sourceId: JUNIOR_EXECUTOR_SOURCE,
+      });
+      return Promise.all(
+        tools.map(async (tool) => {
+          const schema = await executor.tools.schema(tool.id);
+          return {
+            id: tool.id,
+            name: tool.name,
+            description: tool.description ?? "",
+            inputSchema: schema.inputSchema ?? {},
+          };
+        }),
+      );
+    },
+    invokeTool: async ({ toolId, toolName, args, toolCallId }) => {
+      const result = await executor.tools.invoke(toolId, args, {
+        onElicitation: "accept-all",
+      });
+      return unwrapExecutorToolResult(result, toolName, toolCallId, {
+        shouldTrace: options.shouldTrace,
+        traceToolContext: options.traceToolContext,
+      });
+    },
+  };
 }
 
-/** Convert Executor invocation results back to Pi's expected tool result shape. */
-export function unwrapExecutorToolResult(
+function unwrapExecutorToolResult(
   result: ToolInvocationResult,
   toolName: string,
   toolCallId: string | undefined,

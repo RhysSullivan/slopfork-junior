@@ -31,6 +31,17 @@ import { createWebFetchTool } from "@/chat/tools/web/fetch-tool";
 import { createWebSearchTool } from "@/chat/tools/web/search";
 import { createWriteFileTool } from "@/chat/tools/sandbox/write-file";
 import type { ThreadArtifactsState } from "@/chat/state/artifacts";
+import type { SandboxExecutor } from "@/chat/sandbox/sandbox";
+import type { SkillSandbox } from "@/chat/sandbox/skill-sandbox";
+import type { SkillCapabilityRuntime } from "@/chat/capabilities/runtime";
+import type { PluginAuthOrchestration } from "@/chat/services/plugin-auth-orchestration";
+import { shouldEmitDevAgentTrace } from "@/chat/runtime/dev-agent-trace";
+import type { LogContext } from "@/chat/logging";
+import {
+  createJuniorExecutorRuntime,
+  type JuniorExecutorRuntime,
+} from "@/chat/tools/executor-runtime";
+import type { ToolDefinition } from "@/chat/tools/definition";
 
 function createToolState(
   hooks: ToolHooks,
@@ -75,13 +86,20 @@ function createToolState(
 
 export type { ToolHooks, ToolRuntimeContext };
 
-export function createTools(
+export async function createTools(
   availableSkills: SkillMetadata[],
   hooks: ToolHooks = {},
   context: ToolRuntimeContext,
-) {
+  execution: {
+    skillSandbox: SkillSandbox;
+    sandboxExecutor?: SandboxExecutor;
+    capabilityRuntime?: SkillCapabilityRuntime;
+    pluginAuthOrchestration?: PluginAuthOrchestration;
+    spanContext: LogContext;
+  },
+): Promise<JuniorExecutorRuntime> {
   const state = createToolState(hooks, context);
-  const tools: Record<string, unknown> = {
+  const tools: Record<string, ToolDefinition<any>> = {
     loadSkill: createLoadSkillTool(availableSkills, {
       onSkillLoaded: hooks.onSkillLoaded,
     }),
@@ -138,5 +156,19 @@ export function createTools(
     );
   }
 
-  return tools;
+  const spanContext = execution.spanContext;
+  return createJuniorExecutorRuntime({
+    tools,
+    sandbox: execution.skillSandbox,
+    sandboxExecutor: execution.sandboxExecutor,
+    capabilityRuntime: execution.capabilityRuntime,
+    pluginAuthOrchestration: execution.pluginAuthOrchestration,
+    shouldTrace: shouldEmitDevAgentTrace(),
+    traceToolContext: {
+      ...spanContext,
+      conversationId: spanContext.conversationId,
+      turnId: spanContext.turnId,
+      agentId: spanContext.agentId,
+    },
+  });
 }

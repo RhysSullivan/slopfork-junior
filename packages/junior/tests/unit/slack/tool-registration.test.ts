@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SkillSandbox } from "@/chat/sandbox/skill-sandbox";
 import { createTools } from "@/chat/tools";
 import { resolveChannelCapabilities } from "@/chat/tools/channel-capabilities";
 
@@ -13,30 +14,38 @@ function ctx(channelId?: string) {
 }
 
 describe("Slack tool registration", () => {
-  it("does not register channel-scope tools in DM context", () => {
-    const tools = createTools([], {}, ctx("D12345"));
+  async function toolNames(channelId?: string) {
+    const runtime = await createTools([], {}, ctx(channelId), {
+      skillSandbox: new SkillSandbox([], []),
+      spanContext: {},
+    });
+    return new Set((await runtime.listTools()).map((tool) => tool.name));
+  }
 
-    expect(tools).not.toHaveProperty("slackChannelPostMessage");
-    expect(tools).not.toHaveProperty("slackChannelListMessages");
-    expect(tools).toHaveProperty("slackMessageAddReaction");
-    expect(tools).toHaveProperty("slackCanvasCreate");
+  it("does not register channel-scope tools in DM context", async () => {
+    const tools = await toolNames("D12345");
+
+    expect(tools.has("slackChannelPostMessage")).toBe(false);
+    expect(tools.has("slackChannelListMessages")).toBe(false);
+    expect(tools.has("slackMessageAddReaction")).toBe(true);
+    expect(tools.has("slackCanvasCreate")).toBe(true);
   });
 
-  it("registers channel-scope tools in shared channel context", () => {
-    const tools = createTools([], {}, ctx("C12345"));
+  it("registers channel-scope tools in shared channel context", async () => {
+    const tools = await toolNames("C12345");
 
-    expect(tools).toHaveProperty("slackChannelPostMessage");
-    expect(tools).toHaveProperty("slackChannelListMessages");
-    expect(tools).toHaveProperty("slackMessageAddReaction");
-    expect(tools).toHaveProperty("slackCanvasCreate");
+    expect(tools.has("slackChannelPostMessage")).toBe(true);
+    expect(tools.has("slackChannelListMessages")).toBe(true);
+    expect(tools.has("slackMessageAddReaction")).toBe(true);
+    expect(tools.has("slackCanvasCreate")).toBe(true);
   });
 
-  it("does not register canvas create when channel context is unavailable", () => {
-    const tools = createTools([], {}, ctx());
+  it("does not register canvas create when channel context is unavailable", async () => {
+    const tools = await toolNames();
 
-    expect(tools).not.toHaveProperty("slackCanvasCreate");
-    expect(tools).not.toHaveProperty("slackChannelPostMessage");
-    expect(tools).not.toHaveProperty("slackChannelListMessages");
-    expect(tools).not.toHaveProperty("slackMessageAddReaction");
+    expect(tools.has("slackCanvasCreate")).toBe(false);
+    expect(tools.has("slackChannelPostMessage")).toBe(false);
+    expect(tools.has("slackChannelListMessages")).toBe(false);
+    expect(tools.has("slackMessageAddReaction")).toBe(false);
   });
 });

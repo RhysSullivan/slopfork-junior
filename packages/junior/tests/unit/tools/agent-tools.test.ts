@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PluginAuthorizationPauseError } from "@/chat/services/plugin-auth-orchestration";
 import { SkillSandbox } from "@/chat/sandbox/skill-sandbox";
 import { createAgentTools } from "@/chat/tools/agent-tools";
+import { createJuniorExecutorRuntime } from "@/chat/tools/executor-runtime";
 import type { Skill } from "@/chat/skills";
 
 const { handleToolExecutionError } = vi.hoisted(() => ({
@@ -23,6 +24,24 @@ const githubSkill: Skill = {
   allowedTools: ["bash"],
 };
 
+function createRuntime(input: {
+  tools: Record<string, any>;
+  sandbox: SkillSandbox;
+  sandboxExecutor?: any;
+  capabilityRuntime?: any;
+  pluginAuthOrchestration?: any;
+}) {
+  return createJuniorExecutorRuntime({
+    tools: input.tools,
+    sandbox: input.sandbox,
+    sandboxExecutor: input.sandboxExecutor,
+    capabilityRuntime: input.capabilityRuntime,
+    pluginAuthOrchestration: input.pluginAuthOrchestration,
+    shouldTrace: false,
+    traceToolContext: {},
+  });
+}
+
 describe("createAgentTools", () => {
   beforeEach(() => {
     handleToolExecutionError.mockClear();
@@ -31,8 +50,9 @@ describe("createAgentTools", () => {
   it("emits assistant status only for reportProgress", async () => {
     const sandbox = new SkillSandbox([], []);
     const onStatus = vi.fn(async () => undefined);
-    const [reportProgressTool, bashTool] = await createAgentTools(
-      {
+    const runtime = await createRuntime({
+      sandbox,
+      tools: {
         reportProgress: {
           description: "report progress",
           inputSchema: {} as any,
@@ -43,7 +63,9 @@ describe("createAgentTools", () => {
           execute: async () => ({ ok: true }),
         },
       },
-      sandbox,
+    });
+    const [reportProgressTool, bashTool] = await createAgentTools(
+      runtime,
       {},
       onStatus,
     );
@@ -90,20 +112,19 @@ describe("createAgentTools", () => {
       })),
     } as any;
 
-    const [bashTool] = await createAgentTools(
-      {
+    const runtime = await createRuntime({
+      sandbox,
+      tools: {
         bash: {
           description: "bash",
           inputSchema: {} as any,
           execute: async () => ({ ok: true }),
         },
       },
-      sandbox,
-      {},
-      undefined,
       sandboxExecutor,
       capabilityRuntime,
-    );
+    });
+    const [bashTool] = await createAgentTools(runtime, {});
 
     const result = await bashTool!.execute("tool-1", {
       command: "gh issue view 123 --repo getsentry/junior",
@@ -134,19 +155,19 @@ describe("createAgentTools", () => {
   it("reports tool call parameters to the caller", async () => {
     const sandbox = new SkillSandbox([], []);
     const onToolCall = vi.fn();
-    const [bashTool] = await createAgentTools(
-      {
+    const runtime = await createRuntime({
+      sandbox,
+      tools: {
         bash: {
           description: "bash",
           inputSchema: {} as any,
           execute: async () => ({ ok: true }),
         },
       },
-      sandbox,
+    });
+    const [bashTool] = await createAgentTools(
+      runtime,
       {},
-      undefined,
-      undefined,
-      undefined,
       undefined,
       onToolCall,
     );
@@ -186,21 +207,20 @@ describe("createAgentTools", () => {
       })),
     } as any;
 
-    const [bashTool] = await createAgentTools(
-      {
+    const runtime = await createRuntime({
+      sandbox,
+      tools: {
         bash: {
           description: "bash",
           inputSchema: {} as any,
           execute: async () => ({ ok: true }),
         },
       },
-      sandbox,
-      {},
-      undefined,
       sandboxExecutor,
       capabilityRuntime,
       pluginAuthOrchestration,
-    );
+    });
+    const [bashTool] = await createAgentTools(runtime, {});
 
     await expect(
       bashTool!.execute("tool-2", { command: "gh issue view 123" }),
