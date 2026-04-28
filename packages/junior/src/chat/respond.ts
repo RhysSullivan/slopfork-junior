@@ -796,7 +796,7 @@ export async function generateAssistantReply(
         );
       }
     };
-    const agentTools = createAgentTools(
+    const agentTools = await createAgentTools(
       tools as Record<string, ToolDefinition<any>>,
       skillSandbox,
       spanContext,

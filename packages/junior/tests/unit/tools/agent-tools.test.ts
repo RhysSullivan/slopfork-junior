@@ -31,7 +31,7 @@ describe("createAgentTools", () => {
   it("emits assistant status only for reportProgress", async () => {
     const sandbox = new SkillSandbox([], []);
     const onStatus = vi.fn(async () => undefined);
-    const [reportProgressTool, bashTool] = createAgentTools(
+    const [reportProgressTool, bashTool] = await createAgentTools(
       {
         reportProgress: {
           description: "report progress",
@@ -90,7 +90,7 @@ describe("createAgentTools", () => {
       })),
     } as any;
 
-    const [bashTool] = createAgentTools(
+    const [bashTool] = await createAgentTools(
       {
         bash: {
           description: "bash",
@@ -134,7 +134,7 @@ describe("createAgentTools", () => {
   it("reports tool call parameters to the caller", async () => {
     const sandbox = new SkillSandbox([], []);
     const onToolCall = vi.fn();
-    const [bashTool] = createAgentTools(
+    const [bashTool] = await createAgentTools(
       {
         bash: {
           description: "bash",
@@ -186,7 +186,7 @@ describe("createAgentTools", () => {
       })),
     } as any;
 
-    const [bashTool] = createAgentTools(
+    const [bashTool] = await createAgentTools(
       {
         bash: {
           description: "bash",

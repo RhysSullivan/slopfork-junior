@@ -38,6 +38,8 @@
     "@chat-adapter/slack": "4.26.0",
     "@chat-adapter/state-memory": "4.26.0",
     "@chat-adapter/state-redis": "4.26.0",
+    "@executor-js/execution": "0.0.1",
+    "@executor-js/sdk": "0.0.1",
     "@logtape/logtape": "^2.0.5",
     "@mariozechner/pi-agent-core": "0.68.1",
     "@mariozechner/pi-ai": "0.68.1",
