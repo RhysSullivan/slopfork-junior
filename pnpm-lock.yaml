@@ -62,7 +62,7 @@ importers:
         version: 2.6.1
       nitro:
         specifier: 3.0.260415-beta
-        version: 3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3))
+        version: 3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3))
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -111,6 +111,12 @@ importers:
       "@chat-adapter/state-redis":
         specifier: 4.26.0
         version: 4.26.0
+      "@executor-js/execution":
+        specifier: 0.0.1
+        version: 0.0.1
+      "@executor-js/sdk":
+        specifier: 0.0.1
+        version: 0.0.1
       "@logtape/logtape":
         specifier: ^2.0.5
         version: 2.0.5
@@ -174,7 +180,7 @@ importers:
         version: 2.13.3(@types/node@25.6.0)(typescript@5.9.3)
       nitro:
         specifier: 3.0.260415-beta
-        version: 3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3))
+        version: 3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3))
       oxlint:
         specifier: ^1.60.0
         version: 1.60.0
@@ -1497,6 +1503,24 @@ packages:
     engines: { node: ">=18" }
     cpu: [x64]
     os: [win32]
+
+  "@executor-js/codemode-core@0.0.1":
+    resolution:
+      {
+        integrity: sha512-KJt0WHrLROsxsydjetPPaO29Ke1MglbYxfnUIGspKfWe0K9VBETtP1rZgLW+l/X9RSNbJ4V0UVGMmxR5acIH7g==,
+      }
+
+  "@executor-js/execution@0.0.1":
+    resolution:
+      {
+        integrity: sha512-WyKjejLrhjGem8MaEVSSx7AXaNrl1G9KLkakcUas5GATU/qUlPsTXPs/89CQfm82ScwJFk2RmJ7vJovzT7XYeg==,
+      }
+
+  "@executor-js/sdk@0.0.1":
+    resolution:
+      {
+        integrity: sha512-MKDpLFTDbKVc80M6aW42ZYgPQ2GPhsOu9pDDH8O8VPLAupstbdryYoUd8VQ9M4gdslKU/SIXmfx6kod5+A2gsw==,
+      }
 
   "@expressive-code/core@0.41.7":
     resolution:
@@ -5878,6 +5902,12 @@ packages:
         integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==,
       }
 
+  effect@3.21.2:
+    resolution:
+      {
+        integrity: sha512-rXd2FGDM8KdjSIrc+mqEELo7ScW7xTVxEf1iInmPSpIde9/nyGuFM710cjTo7/EreGXiUX2MOonPpprbz2XHCg==,
+      }
+
   emmet@2.4.11:
     resolution:
       {
@@ -6250,6 +6280,13 @@ packages:
       {
         integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==,
       }
+
+  fast-check@3.23.2:
+    resolution:
+      {
+        integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==,
+      }
+    engines: { node: ">=8.0.0" }
 
   fast-deep-equal@3.1.3:
     resolution:
@@ -8890,6 +8927,12 @@ packages:
         integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==,
       }
     engines: { node: ">=6" }
+
+  pure-rand@6.1.0:
+    resolution:
+      {
+        integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==,
+      }
 
   qs@6.15.0:
     resolution:
@@ -12054,6 +12097,24 @@ snapshots:
   "@esbuild/win32-x64@0.27.4":
     optional: true
 
+  "@executor-js/codemode-core@0.0.1":
+    dependencies:
+      "@babel/parser": 7.29.2
+      "@standard-schema/spec": 1.1.0
+      ajv: 8.18.0
+      ajv-formats: 3.0.1(ajv@8.18.0)
+      effect: 3.21.2
+
+  "@executor-js/execution@0.0.1":
+    dependencies:
+      "@executor-js/codemode-core": 0.0.1
+      "@executor-js/sdk": 0.0.1
+      effect: 3.21.2
+
+  "@executor-js/sdk@0.0.1":
+    dependencies:
+      effect: 3.21.2
+
   "@expressive-code/core@0.41.7":
     dependencies:
       "@ctrl/tinycolor": 4.2.0
@@ -14864,6 +14925,11 @@ snapshots:
 
   ee-first@1.1.1: {}
 
+  effect@3.21.2:
+    dependencies:
+      "@standard-schema/spec": 1.1.0
+      fast-check: 3.23.2
+
   emmet@2.4.11:
     dependencies:
       "@emmetio/abbreviation": 2.3.3
@@ -15178,6 +15244,10 @@ snapshots:
   exsolve@1.0.8: {}
 
   extend@3.0.2: {}
+
+  fast-check@3.23.2:
+    dependencies:
+      pure-rand: 6.1.0
 
   fast-deep-equal@3.1.3: {}
 
@@ -16594,7 +16664,7 @@ snapshots:
 
   nf3@0.3.16: {}
 
-  nitro@3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)):
+  nitro@3.0.260415-beta(@vercel/blob@2.3.0)(@vercel/functions@3.4.3(@aws-sdk/credential-provider-web-identity@3.972.33))(chokidar@5.0.0)(jiti@2.6.1)(lru-cache@11.2.7)(rollup@4.60.1)(vite@8.0.3(@types/node@25.6.0)(esbuild@0.27.4)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)):
     dependencies:
       consola: 3.4.2
       crossws: 0.4.5(srvx@0.11.15)
@@ -17091,6 +17161,8 @@ snapshots:
   punycode.js@2.3.1: {}
 
   punycode@2.3.1: {}
+
+  pure-rand@6.1.0: {}
 
   qs@6.15.0:
     dependencies:
